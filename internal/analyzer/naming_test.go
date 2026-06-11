@@ -13,7 +13,7 @@ func TestLintKeyNamingUpperSnake(t *testing.T) {
 		{Key: "auth.loginTitle", File: "en.json", Locale: "en"}, // violation
 	}
 
-	issues := LintKeyNaming(entries, "UPPER_SNAKE")
+	issues := LintKeyNaming(entries, "UPPER_SNAKE", nil, nil)
 
 	if len(issues) != 1 {
 		t.Fatalf("expected 1 naming issue, got %d", len(issues))
@@ -30,7 +30,7 @@ func TestLintKeyNamingLowerDot(t *testing.T) {
 		{Key: "AUTH.SAVE", File: "en.json", Locale: "en"}, // violation
 	}
 
-	issues := LintKeyNaming(entries, "lower.dot")
+	issues := LintKeyNaming(entries, "lower.dot", nil, nil)
 
 	if len(issues) != 1 {
 		t.Fatalf("expected 1 naming issue, got %d", len(issues))
@@ -50,7 +50,7 @@ func TestLintKeyNamingAutoDetect(t *testing.T) {
 		{Key: "common.lowercase", File: "en.json", Locale: "en"}, // violation
 	}
 
-	issues := LintKeyNaming(entries, "") // auto-detect
+	issues := LintKeyNaming(entries, "", nil, nil) // auto-detect
 
 	if len(issues) != 1 {
 		t.Fatalf("expected 1 naming issue (auto-detected UPPER_SNAKE), got %d", len(issues))
@@ -58,9 +58,27 @@ func TestLintKeyNamingAutoDetect(t *testing.T) {
 }
 
 func TestLintKeyNamingNoEntries(t *testing.T) {
-	issues := LintKeyNaming(nil, "")
+	issues := LintKeyNaming(nil, "", nil, nil)
 	if issues != nil {
 		t.Errorf("expected nil for empty entries, got %v", issues)
+	}
+}
+
+func TestLintKeyNamingExemptsDynamicAndIgnored(t *testing.T) {
+	entries := []types.I18nEntry{
+		{Key: "ALERT.TYPES.weather", File: "en.json", Locale: "en"}, // dynamic leaf
+		{Key: "LIMIT.maxPools", File: "en.json", Locale: "en"},      // ignore pattern
+		{Key: "COMMON.SAVE", File: "en.json", Locale: "en"},         // conforms
+		{Key: "auth.bad", File: "en.json", Locale: "en"},            // real violation
+	}
+
+	issues := LintKeyNaming(entries, "UPPER_SNAKE",
+		[]string{"*.maxPools"},      // ignorePatterns
+		[]string{"ALERT.TYPES."},    // dynamicPrefixes
+	)
+
+	if len(issues) != 1 || issues[0].Key != "auth.bad" {
+		t.Fatalf("expected only 'auth.bad' flagged, got %+v", issues)
 	}
 }
 

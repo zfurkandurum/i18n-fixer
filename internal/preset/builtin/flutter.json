@@ -11,6 +11,7 @@
     "context\\.l10n\\.(?P<key>[a-zA-Z_][a-zA-Z0-9_]*)"
   ],
   "hardcodedStringPatterns": [
+    "\\b(?:const|final|static|readonly|let|var|val)\\b[^=;\\n]*\\b(?i:label|message|msg|title|text|hint|error|caption|tooltip|placeholder|description|subtitle|heading|prompt|warning|notice|empty|success)\\w*\\s*=\\s*[\\'\"](?P<str>[A-Z][^\\'\"]{2,})[\\'\"]",
     "Text\\([\\s]*['\"](?P<str>[^'\"]{2,})['\"]",
     "tooltip:[\\s]*['\"](?P<str>[^'\"]{2,})['\"]",
     "hintText:[\\s]*['\"](?P<str>[^'\"]{2,})['\"]",
@@ -27,7 +28,11 @@
     "description:[\\s]*['\"](?P<str>[^'\"]{2,})['\"]",
     "text:[\\s]*['\"](?P<str>[^'\"]{2,})['\"]",
     "throw[\\s]+['\"](?P<str>[^'\"]{2,})['\"]",
-    "Exception\\([\\s]*['\"](?P<str>[^'\"]{2,})['\"]"
+    "Exception\\([\\s]*['\"](?P<str>[^'\"]{2,})['\"]",
+    "\\?\\s*['\"](?P<str>[A-Z][^'\"]{2,})['\"]\\s*:",
+    "\\?\\?[\\s]*['\"](?P<str>[A-Z][^'\"]{2,})['\"]",
+    "\\.(?:show|showSuccess|showError|showInfo|showWarning|showMessage|showSnackBar|showToast|showDialog|showAlert|showBottomSheet|displayMessage)\\([\\s]*['\"](?P<str>[A-Z][^'\"]{2,})['\"]",
+    "\\b(?:role|name|status|category|severity|level|kind|type|errorMessage|successMessage|warningMessage|infoMessage):[\\s]*['\"](?P<str>[A-Z][^'\"]{2,})['\"]"
   ],
   "hardcodedStringExclusions": [
     "^https?://",

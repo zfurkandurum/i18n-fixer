@@ -24,6 +24,16 @@ type Config struct {
 	UnusedKeyIgnorePatterns []string `json:"unusedKeyIgnorePatterns,omitempty"`
 	// I18nFunctionPatterns adds extra key-detection patterns on top of the preset's built-in ones.
 	I18nFunctionPatterns []string `json:"i18nFunctionPatterns,omitempty"`
+	// HardcodedIgnorePatterns are extra regexes appended to the preset's hardcoded-string
+	// exclusions. Use to silence domain false positives (e.g. ["^pi pi-", "^TA$|^CYA$"]).
+	HardcodedIgnorePatterns []string `json:"hardcodedIgnorePatterns,omitempty"`
+	// HardcodedIgnoreValues are exact string values to never report as hardcoded
+	// (e.g. ["Google", "WhatsApp", "Chlorine"]). Matched literally, anchored.
+	HardcodedIgnoreValues []string `json:"hardcodedIgnoreValues,omitempty"`
+	// KeyNamingIgnorePatterns lists key glob patterns to exclude from naming-convention
+	// linting. Same glob forms as UnusedKeyIgnorePatterns. Use for dynamic enum-mapped
+	// leaves (e.g. ["ALERT.TYPES.*", "*.maxPools"]).
+	KeyNamingIgnorePatterns []string `json:"keyNamingIgnorePatterns,omitempty"`
 }
 
 const configFileName = ".i18n-fixer.json"

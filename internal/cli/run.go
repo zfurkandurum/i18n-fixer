@@ -5,6 +5,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"time"
 
@@ -120,6 +121,22 @@ func runAudit(cmd *cobra.Command, args []string) error {
 		if len(cfg.I18nFunctionPatterns) > 0 {
 			p.I18nFunctionPatterns = append(p.I18nFunctionPatterns, cfg.I18nFunctionPatterns...)
 		}
+		// Project-level file/glob exclusions: extend the preset's ignore globs so
+		// a repo can drop generated or test sources (e.g. firebase_options.dart,
+		// integration_test/**) from scanning. Same doublestar glob form as the
+		// preset's own ignorePatterns.
+		if len(cfg.Ignore) > 0 {
+			p.IgnorePatterns = append(p.IgnorePatterns, cfg.Ignore...)
+		}
+		// Project-level hardcoded suppressions: extra exclusion regexes plus
+		// exact-value ignores (anchored). Lets a repo silence domain false
+		// positives without editing the shared preset.
+		if len(cfg.HardcodedIgnorePatterns) > 0 {
+			p.HardcodedStringExclusions = append(p.HardcodedStringExclusions, cfg.HardcodedIgnorePatterns...)
+		}
+		for _, v := range cfg.HardcodedIgnoreValues {
+			p.HardcodedStringExclusions = append(p.HardcodedStringExclusions, "^"+regexp.QuoteMeta(v)+"$")
+		}
 
 		// Parse i18n files FIRST — needed for literal key search
 		i18nEntries, i18nFileCount, i18nFilePaths, err := parseI18nFiles(rootDir, p)
@@ -156,6 +173,7 @@ func runAudit(cmd *cobra.Command, args []string) error {
 			NoCompleteness:          noCompleteness,
 			KeyNamingConvention:     keyConvention,
 			UnusedKeyIgnorePatterns: cfg.UnusedKeyIgnorePatterns,
+			KeyNamingIgnorePatterns: cfg.KeyNamingIgnorePatterns,
 		})
 
 		result.Summary.FilesScanned = countSourceFiles(rootDir, p)

@@ -11,7 +11,7 @@ enum TaskStatus {
   String get displayName => switch (this) {
         TaskStatus.todo => 'FOUND_To Do',
         TaskStatus.doing => 'FOUND_In Progress',
-        TaskStatus.done => 'FOUND_Done',
+        TaskStatus.done => 'FOUND_All done',
       };
 
   // Translation key passed to .tr() — must NOT be flagged
@@ -30,9 +30,9 @@ enum NotificationLevel {
   String get displayName {
     switch (this) {
       case NotificationLevel.info:
-        return 'FOUND_Information';
+        return 'FOUND_New info';
       case NotificationLevel.warning:
-        return 'FOUND_Warning';
+        return 'FOUND_Heads up';
     }
   }
 }
@@ -60,7 +60,7 @@ class Sample {
         ListTile(subtitle: 'FOUND_Last seen today'),
         EmptyState(actionText: 'FOUND_Add Entry'),
         InfoCard(description: 'FOUND_Brief explanation'),
-        AppButton(text: 'FOUND_Submit'),
+        AppButton(text: 'FOUND_Submit now'),
       ]);
 
   // Already translated via .tr() — must NOT be flagged

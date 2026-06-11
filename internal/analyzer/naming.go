@@ -16,7 +16,11 @@ var conventions = map[string]*regexp.Regexp{
 
 // LintKeyNaming checks i18n keys against a naming convention.
 // If convention is empty, it auto-detects from the first keys.
-func LintKeyNaming(entries []types.I18nEntry, convention string) []types.KeyNamingIssue {
+// Keys matching ignorePatterns (same glob forms as the unused-key ignore list)
+// or starting with a detected dynamicPrefix are skipped — their leaf segment is
+// produced at runtime (e.g. 'ALERT.TYPES.' + type) and intentionally mirrors an
+// enum value rather than the file's naming convention.
+func LintKeyNaming(entries []types.I18nEntry, convention string, ignorePatterns, dynamicPrefixes []string) []types.KeyNamingIssue {
 	if convention == "" {
 		convention = detectConvention(entries)
 	}
@@ -38,6 +42,11 @@ func LintKeyNaming(entries []types.I18nEntry, convention string) []types.KeyNami
 			continue
 		}
 		seen[e.Key] = true
+
+		// Skip dynamically-composed / explicitly-ignored keys.
+		if keyMatchesAnyPattern(e.Key, ignorePatterns) || keyHasDynamicPrefix(e.Key, dynamicPrefixes) {
+			continue
+		}
 
 		// Check each segment of the key separately for dot-separated keys
 		if !re.MatchString(e.Key) {

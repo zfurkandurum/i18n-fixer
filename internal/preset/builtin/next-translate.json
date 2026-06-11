@@ -12,13 +12,19 @@
     "useTranslation\\(['\"](?P<key>[^'\"]+)['\"]\\)"
   ],
   "hardcodedStringPatterns": [
+    "\\b(?:const|final|static|readonly|let|var|val)\\b[^=;\\n]*\\b(?i:label|message|msg|title|text|hint|error|caption|tooltip|placeholder|description|subtitle|heading|prompt|warning|notice|empty|success)\\w*\\s*=\\s*[\\'\"](?P<str>[A-Z][^\\'\"]{2,})[\\'\"]",
     ">[\\s]*(?P<str>[A-Z][a-zA-Z0-9 ,.!?'\\-]{2,})[\\s]*<",
     "(?:placeholder|title|alt|aria-label|label)=['\"](?P<str>[^'\"]{2,})['\"]",
     "(?:subtitle|description|helperText|errorText|caption|heading|header|footer)=['\\\"](?P<str>[^'\\\"]{2,})['\\\"]",
     "=>[\\s]*['\"](?P<str>[^'\"]{2,})['\"]",
     "return[\\s]+['\"](?P<str>[^'\"]{2,})['\"]",
     "throw new Error\\(['\"](?P<str>[^'\"]{2,})['\"]",
-    "(?:subtitle|description|helperText|errorText|caption|heading|header|footer)=['\"](?P<str>[^'\"]{2,})['\"]"
+    "(?:subtitle|description|helperText|errorText|caption|heading|header|footer)=['\"](?P<str>[^'\"]{2,})['\"]",
+    "\\?\\s*['\"](?P<str>[A-Z][^'\"]{2,})['\"]\\s*:",
+    "\\?\\?[\\s]*['\"](?P<str>[A-Z][^'\"]{2,})['\"]",
+    "\\|\\|[\\s]*['\"](?P<str>[A-Z][^'\"]{2,})['\"]",
+    "console\\.(?:log|warn|error|info|debug)\\([\\s]*['\"](?P<str>[A-Z][^'\"]{2,})['\"]",
+    "\\b(?:role|name|status|category|severity|level|kind|type|errorMessage|successMessage|warningMessage|infoMessage):[\\s]*['\"](?P<str>[A-Z][^'\"]{2,})['\"]"
   ],
   "hardcodedStringExclusions": [
     "^https?://",

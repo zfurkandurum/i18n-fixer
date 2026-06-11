@@ -37,7 +37,7 @@ func Analyze(scanResult *scanner.ScanResult, i18nEntries []types.I18nEntry, keyS
 	}
 
 	if !opts.NoNaming {
-		keyNamingIssues = LintKeyNaming(i18nEntries, opts.KeyNamingConvention)
+		keyNamingIssues = LintKeyNaming(i18nEntries, opts.KeyNamingConvention, opts.KeyNamingIgnorePatterns, scanResult.DynamicPrefixes)
 	}
 
 	var overallCompleteness float64
@@ -77,6 +77,7 @@ type Options struct {
 	NoNaming                bool
 	KeyNamingConvention     string
 	UnusedKeyIgnorePatterns []string
+	KeyNamingIgnorePatterns []string
 }
 
 func extractLocales(entries []types.I18nEntry) []string {

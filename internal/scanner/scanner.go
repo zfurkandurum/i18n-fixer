@@ -3,6 +3,7 @@ package scanner
 import (
 	"os"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"sync"
 
@@ -30,7 +31,14 @@ func Scan(rootDir string, preset types.FrameworkPreset) (*ScanResult, error) {
 
 	keyPatterns := CompilePatterns(preset.I18nFunctionPatterns)
 	prefixPatterns := CompilePatterns(preset.DynamicPrefixPatterns)
-	hardcodedPatterns := CompilePatterns(preset.HardcodedStringPatterns)
+	// Preset-specific hardcoded patterns PLUS the engine-level universal
+	// detectors, so every framework benefits from generic detection (custom
+	// widgets/components, UI attributes) without enumerating them per preset.
+	// codeHardcoded applies to every file; markupHardcoded additionally enables
+	// the template text-node detector, which is only safe on markup files.
+	presetHardcoded := CompilePatterns(preset.HardcodedStringPatterns)
+	codeHardcoded := append(append([]*regexp.Regexp{}, presetHardcoded...), universalCodePatterns...)
+	markupHardcoded := append(append([]*regexp.Regexp{}, codeHardcoded...), universalMarkupPatterns...)
 	exclusionPatterns := CompilePatterns(preset.HardcodedStringExclusions)
 
 	result := &ScanResult{}
@@ -56,7 +64,11 @@ func Scan(rootDir string, preset types.FrameworkPreset) (*ScanResult, error) {
 				keys, dynWarnings, inferredPrefixes := ScanKeyUsage(
 					filePath, preset.KeySeparator, keyPatterns,
 				)
-				hardcoded := ScanHardcoded(filePath, hardcodedPatterns, exclusionPatterns)
+				hp := codeHardcoded
+				if isMarkupFile(filePath) {
+					hp = markupHardcoded
+				}
+				hardcoded := ScanHardcoded(filePath, hp, exclusionPatterns)
 				prefixes := ScanDynamicPrefixes(filePath, prefixPatterns)
 
 				mu.Lock()
@@ -74,24 +86,36 @@ func Scan(rootDir string, preset types.FrameworkPreset) (*ScanResult, error) {
 	return result, nil
 }
 
-// hardcodedSkipDirs lists directories that are always skipped during source scanning.
+// hardcodedSkipDirs lists directories that are always skipped during source
+// scanning. These are dependency, build-output, and generated-report folders
+// whose contents are never authored source — scanning them produces only
+// false positives (e.g. a Playwright HTML report full of vendored library
+// strings). Engine-level, so every framework preset benefits.
 var hardcodedSkipDirs = map[string]bool{
-	"node_modules": true,
-	".git":         true,
-	"dist":         true,
-	"build":        true,
-	".dart_tool":   true,
-	"Pods":         true,
-	"DerivedData":  true,
-	".gradle":      true,
-	".next":        true,
-	".nuxt":        true,
-	".svelte-kit":  true,
-	".angular":     true,
-	"vendor":       true,
-	"__pycache__":  true,
-	".build":       true,
-	"coverage":     true,
+	"node_modules":      true,
+	".git":              true,
+	"dist":              true,
+	"build":             true,
+	".dart_tool":        true,
+	"Pods":              true,
+	"DerivedData":       true,
+	".gradle":           true,
+	".next":             true,
+	".nuxt":             true,
+	".svelte-kit":       true,
+	".angular":          true,
+	"vendor":            true,
+	"__pycache__":       true,
+	".build":            true,
+	"coverage":          true,
+	"playwright-report": true,
+	"test-results":      true,
+	"out":               true,
+	".output":           true,
+	".cache":            true,
+	".turbo":            true,
+	".expo":             true,
+	"web-build":         true,
 }
 
 func findSourceFiles(rootDir string, extensions, ignorePatterns []string) ([]string, error) {

@@ -11,6 +11,7 @@
     "LocalizedStringKey\\(['\"](?P<key>[^'\"]+)['\"]"
   ],
   "hardcodedStringPatterns": [
+    "\\b(?:const|final|static|readonly|let|var|val)\\b[^=;\\n]*\\b(?i:label|message|msg|title|text|hint|error|caption|tooltip|placeholder|description|subtitle|heading|prompt|warning|notice|empty|success)\\w*\\s*=\\s*[\\'\"](?P<str>[A-Z][^\\'\"]{2,})[\\'\"]",
     "Text\\(['\"](?P<str>[A-Z][^'\"]{2,})['\"]\\)",
     "Label\\(['\"](?P<str>[^'\"]{2,})['\"]",
     "Button\\(['\"](?P<str>[^'\"]{2,})['\"]",
@@ -19,7 +20,12 @@
     "return[\\s]+['\"](?P<str>[^'\"]{2,})['\"]",
     "subtitle:[\\s]*['\"](?P<str>[^'\"]{2,})['\"]",
     "description:[\\s]*['\"](?P<str>[^'\"]{2,})['\"]",
-    "accessibilityLabel:[\\s]*['\"](?P<str>[^'\"]{2,})['\"]"
+    "accessibilityLabel:[\\s]*['\"](?P<str>[^'\"]{2,})['\"]",
+    "\\?\\s*['\"](?P<str>[A-Z][^'\"]{2,})['\"]\\s*:",
+    "\\?\\?[\\s]*['\"](?P<str>[A-Z][^'\"]{2,})['\"]",
+    "(?:print|NSLog|os_log|debugPrint)\\([\\s]*['\"](?P<str>[A-Z][^'\"]{2,})['\"]",
+    "\\.(?:alert|confirmationDialog|toast|show|showSuccess|showError|showMessage)\\([\\s]*['\"](?P<str>[A-Z][^'\"]{2,})['\"]",
+    "\\b(?:role|name|status|category|severity|level|kind|type|errorMessage|successMessage|warningMessage|infoMessage):[\\s]*['\"](?P<str>[A-Z][^'\"]{2,})['\"]"
   ],
   "hardcodedStringExclusions": [
     "^https?://",

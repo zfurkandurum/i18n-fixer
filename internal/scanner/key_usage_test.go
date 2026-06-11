@@ -44,6 +44,34 @@ func TestScanKeyUsageReact(t *testing.T) {
 	_ = warnings // dynamic keys from backtick calls are not captured by quote-based patterns
 }
 
+func TestScanKeyUsageTernaryPipe(t *testing.T) {
+	// Recall: `(cond ? 'A' : 'B') | translate` must yield BOTH keys, not just
+	// the branch adjacent to the pipe.
+	patterns := CompilePatterns([]string{
+		`'(?P<key>[A-Z][A-Z0-9_]*(\.[A-Z][A-Z0-9_]*)*)'\s*\|\s*translate`,
+		`'(?P<key>[A-Z][A-Z0-9_]*(\.[A-Z][A-Z0-9_]*)*)'\s*:\s*'[^']*'\s*\)\s*\|\s*translate`,
+		`'(?P<key>[A-Z][A-Z0-9_]*(\.[A-Z][A-Z0-9_]*)*)'\s*\)\s*\|\s*translate`,
+	})
+	dir := t.TempDir()
+	path := filepath.Join(dir, "sample.html")
+	content := `<button>{{ (useBackup() ? 'MFA.USE_APP_CODE' : 'MFA.USE_BACKUP_CODE') | translate }}</button>`
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	keys, _, _ := ScanKeyUsage(path, ".", patterns)
+	set := map[string]bool{}
+	for _, k := range keys {
+		set[k.Key] = true
+	}
+	if !set["MFA.USE_APP_CODE"] {
+		t.Error("expected first ternary branch 'MFA.USE_APP_CODE' to be captured")
+	}
+	if !set["MFA.USE_BACKUP_CODE"] {
+		t.Error("expected second branch 'MFA.USE_BACKUP_CODE' to be captured")
+	}
+}
+
 func TestCompilePatternsSkipsInvalid(t *testing.T) {
 	patterns := CompilePatterns([]string{
 		`\bt\(['"](?P<key>[^'"]+)['"]`,
